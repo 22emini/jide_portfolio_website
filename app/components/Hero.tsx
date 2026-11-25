@@ -1,188 +1,182 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useRef } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { Mail, Phone, ArrowDown, Download, Sparkles, Terminal, Code2, Cpu } from "lucide-react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { Mail, Phone, Download, ArrowDown, ArrowUpRight } from "lucide-react";
 
-const GithubIcon = ({ size = 20 }: { size?: number }) => (
+const GithubIcon = ({ size = 18 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
     <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
   </svg>
 );
 
-const LinkedinIcon = ({ size = 20 }: { size?: number }) => (
+const LinkedinIcon = ({ size = 18 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
     <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
   </svg>
 );
 
-const roles = [
-  "Full-Stack Software Engineer",
-  "React & Next.js Architect",
-  "Fintech & Web App Builder",
-  "AI Solutions Developer",
-];
-
 export default function Hero() {
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [charIndex, setCharIndex] = useState(0);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const heroRef = useRef<HTMLElement>(null);
+  const statementRef = useRef<HTMLDivElement>(null);
 
-  const currentRole = roles[roleIndex];
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
 
-  const tick = useCallback(() => {
-    if (!isDeleting) {
-      if (charIndex < currentRole.length) {
-        setCharIndex((c) => c + 1);
-      } else {
-        setTimeout(() => setIsDeleting(true), 2000);
-      }
-    } else {
-      if (charIndex > 0) {
-        setCharIndex((c) => c - 1);
-      } else {
-        setIsDeleting(false);
-        setRoleIndex((r) => (r + 1) % roles.length);
-      }
-    }
-  }, [charIndex, isDeleting, currentRole.length, roleIndex]);
+  const monogramScale = useTransform(heroScroll, [0, 1], [1, 1.35]);
+  const monogramOpacity = useTransform(heroScroll, [0, 0.75], [0.06, 0]);
+  const heroContentY = useTransform(heroScroll, [0, 1], [0, -60]);
+  const heroContentOpacity = useTransform(heroScroll, [0, 0.85], [1, 0]);
 
-  useEffect(() => {
-    const speed = isDeleting ? 35 : 75;
-    const timer = setTimeout(tick, speed);
-    return () => clearTimeout(timer);
-  }, [tick, isDeleting]);
-
-  const displayText = currentRole.slice(0, charIndex);
+  const { scrollYProgress: statementScroll } = useScroll({
+    target: statementRef,
+    offset: ["start end", "center center"],
+  });
+  const statementScale = useTransform(statementScroll, [0, 1], [0.94, 1]);
+  const statementOpacity = useTransform(statementScroll, [0, 0.65], [0.3, 1]);
 
   return (
-    <section
-      id="hero"
-      className="relative min-h-[92vh] flex items-center justify-center px-6 pt-24 pb-16 overflow-hidden"
-    >
-      {/* Ambient background glows */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-tr from-cyan-500/10 via-blue-600/10 to-purple-600/10 blur-[130px] rounded-full pointer-events-none" />
-
-      {/* Floating particles */}
-      {[...Array(6)].map((_, i) => (
+    <>
+      <section
+        id="hero"
+        ref={heroRef}
+        className="relative min-h-[100svh] flex items-center justify-center px-6 pt-28 pb-20 overflow-hidden"
+      >
+        {/* Layered Rockstar Twilight Dusk Backdrop */}
         <div
-          key={i}
-          className="particle"
+          className="absolute inset-0 pointer-events-none"
           style={{
-            width: `${4 + i * 2}px`,
-            height: `${4 + i * 2}px`,
-            top: `${15 + i * 14}%`,
-            left: `${10 + i * 15}%`,
-            animationDelay: `${i * -2.5}s`,
-            animationDuration: `${12 + i * 3}s`,
+            background:
+              "linear-gradient(180deg, #111117 0%, #1d152c 38%, #2d1832 68%, #111117 100%)",
           }}
         />
-      ))}
 
-      <div className="relative z-10 w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-12 lg:gap-14 items-center">
-        {/* Left Column Text */}
-        <div className="text-center lg:text-left order-2 lg:order-1">
-          {/* Terminal badge */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full text-xs font-mono mb-6 bg-white/[0.04] border border-cyan-500/20 shadow-[0_0_20px_rgba(6,182,212,0.15)] backdrop-blur-md"
-          >
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]" />
-            <span className="text-[var(--text-secondary)]">Available for high-impact roles &amp; builds</span>
-          </motion.div>
+        {/* Subtle Architectural VI / EA Monogram Watermark (scales on scroll like rockstargames.com/VI) */}
+        <motion.div
+          style={{ scale: monogramScale, opacity: monogramOpacity }}
+          aria-hidden="true"
+          className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden"
+        >
+          <span className="font-display text-[32vw] leading-none tracking-tight text-[var(--gta-cream)]">
+            VI
+          </span>
+        </motion.div>
 
-          {/* Name */}
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.15 }}
-            className="text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tight leading-[1.1] mb-4"
-          >
-            Hi, I&apos;m{" "}
-            <span className="gradient-text">Eminioluwa</span>
-          </motion.h1>
+        {/* Bottom Twilight Horizon Blend */}
+        <div
+          className="absolute inset-x-0 bottom-0 h-32 pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(to bottom, transparent 0%, #111117 100%)",
+          }}
+        />
 
-          {/* Typewriter */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.3 }}
-            className="text-xl sm:text-2xl md:text-3xl font-semibold mb-6 min-h-[2.5rem] flex items-center justify-center lg:justify-start"
-            style={{ color: "var(--text-secondary)" }}
-          >
-            <span className="font-mono text-cyan-400 mr-2">&gt;</span>
-            <span className="text-white font-mono">{displayText}</span>
-            <span className="cursor-blink bg-cyan-400" />
-          </motion.div>
-
-          {/* Subtitle */}
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.45 }}
-            className="text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 mb-8 leading-relaxed text-[var(--text-secondary)]"
-          >
-            Engineering resilient, scalable web architectures, high-performance fintech platforms, and AI-augmented applications from Lagos to global production environments.
-          </motion.p>
-
-          {/* CTA Buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.6 }}
-            className="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 mb-10"
-          >
-            <a href="#projects" className="btn-glow btn-primary">
-              <Sparkles size={17} />
-              Explore Projects
-            </a>
-            <a
-              href="/Eminioluwa_Akinrinade_Resume.pdf"
-              download="Eminioluwa_Akinrinade_Resume.pdf"
-              className="btn-glow btn-outline"
+        {/* 12-Column Asymmetric Editorial Spread */}
+        <motion.div
+          style={{ y: heroContentY, opacity: heroContentOpacity }}
+          className="relative z-10 w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center"
+        >
+          {/* Left Column (7 cols) */}
+          <div className="lg:col-span-7 text-center lg:text-left">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full mb-7 bg-white/[0.04] border border-[var(--border-subtle)]"
             >
-              <Download size={16} />
-              Resume
-            </a>
-            <a
-              href="/Eminioluwa_Akinrinade_CV.pdf"
-              download="Eminioluwa_Akinrinade_CV.pdf"
-              className="btn-glow btn-outline"
-            >
-              <Download size={16} />
-              CV
-            </a>
-          </motion.div>
+              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              <span className="gta-eyebrow text-[10px]! sm:text-[11px]!">
+                Available for Full-Time &amp; Freelance · Lagos, Nigeria
+              </span>
+            </motion.div>
 
-          {/* Quick Metrics & Social Icons */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.7, delay: 0.75 }}
-            className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-6 pt-4 border-t border-white/[0.06]"
-          >
-            <div className="flex items-center gap-3">
+            <motion.h1
+              initial={{ opacity: 0, y: 28 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.75, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+              className="gta-hero-title mb-5"
+            >
+              <span className="block text-[var(--gta-cream)]">EMINIOLUWA</span>
+              <span className="block gta-sunset-text">AKINRINADE</span>
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="text-lg sm:text-xl md:text-2xl font-semibold tracking-tight text-[var(--gta-pink)] mb-4"
+            >
+              Full-Stack Software Engineer · Fintech &amp; AI Architect
+            </motion.p>
+
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.26, ease: [0.16, 1, 0.3, 1] }}
+              className="text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 mb-8 leading-relaxed text-[var(--text-secondary)]"
+            >
+              Engineering resilient, scalable web architectures, high-performance fintech
+              platforms, and AI-augmented applications from Lagos to global production
+              environments.
+            </motion.p>
+
+            {/* Rockstar Pill Action Row */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.34, ease: [0.16, 1, 0.3, 1] }}
+              className="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 mb-9"
+            >
+              <a href="#projects" className="gta-btn-primary">
+                Explore Featured Work
+                <ArrowUpRight size={15} />
+              </a>
+              <a
+                href="/Eminioluwa_Akinrinade_Resume.pdf"
+                download="Eminioluwa_Akinrinade_Resume.pdf"
+                className="gta-btn-secondary"
+              >
+                <Download size={14} />
+                Resume PDF
+              </a>
+              <a
+                href="/Eminioluwa_Akinrinade_CV.pdf"
+                download="Eminioluwa_Akinrinade_CV.pdf"
+                className="gta-btn-secondary"
+              >
+                <Download size={14} />
+                CV PDF
+              </a>
+            </motion.div>
+
+            {/* Social Icons & Compact Metrics Strip */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.7, delay: 0.44 }}
+              className="flex flex-wrap items-center justify-center lg:justify-start gap-3"
+            >
               {[
                 {
-                  icon: <GithubIcon size={19} />,
+                  icon: <GithubIcon size={17} />,
                   href: "https://github.com/22emini",
                   label: "GitHub",
                 },
                 {
-                  icon: <LinkedinIcon size={19} />,
-                  href: "https://linkedin.com/in/eminioluwa-akinrinade",
+                  icon: <LinkedinIcon size={17} />,
+                  href: "https://linkedin.com/in/eminioluwa-akinrinade-a544a22b8/",
                   label: "LinkedIn",
                 },
                 {
-                  icon: <Mail size={19} />,
+                  icon: <Mail size={17} />,
                   href: "mailto:eminioluwaakinrinade716@gmail.com",
                   label: "Email",
                 },
                 {
-                  icon: <Phone size={19} />,
+                  icon: <Phone size={17} />,
                   href: "tel:+2348111581159",
                   label: "Phone: +234 811 158 1159",
                 },
@@ -193,100 +187,111 @@ export default function Hero() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={social.label}
-                  className="p-2.5 rounded-xl transition-all duration-300 hover:scale-110 bg-white/[0.04] border border-white/[0.08] text-[var(--text-secondary)] hover:text-cyan-400 hover:border-cyan-500/40 hover:shadow-[0_0_15px_rgba(6,182,212,0.3)]"
+                  className="w-10 h-10 rounded-full flex items-center justify-center bg-white/[0.04] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--gta-cream)] hover:border-[var(--gta-pink)] transition-colors"
                 >
                   {social.icon}
                 </a>
               ))}
-            </div>
 
-            <div className="hidden sm:block h-6 w-[1px] bg-white/[0.1]" />
+              <div className="hidden sm:block h-5 w-px bg-[var(--border-subtle)] mx-2" />
 
-            <div className="flex items-center gap-4 text-xs font-mono text-[var(--text-muted)]">
-              <span>🚀 500K+ Users Impacted</span>
-              <span>⚡ Next.js 15 &amp; Node</span>
-            </div>
-          </motion.div>
-        </div>
+              <div className="hidden sm:flex items-center gap-4 text-xs font-mono uppercase tracking-[0.16em] text-[var(--text-secondary)]">
+                <span className="text-[var(--gta-cream)]">500K+ Users Impacted</span>
+                <span className="text-[var(--text-muted)]">·</span>
+                <span>15+ Production Apps</span>
+              </div>
+            </motion.div>
+          </div>
 
-        {/* Right Column Portrait & Floating Badges */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className="order-1 lg:order-2 flex justify-center shrink-0 relative"
-        >
-          {/* Glowing Aura */}
-          <div className="absolute inset-0 bg-gradient-to-tr from-cyan-500/30 via-blue-600/30 to-purple-600/30 blur-3xl rounded-full scale-110 opacity-70 animate-pulse" />
-
-          {/* Portrait Container */}
-          <div className="relative w-64 h-64 sm:w-72 sm:h-72 md:w-80 md:h-80 rounded-full p-[3px] bg-gradient-to-tr from-cyan-400 via-blue-500 to-purple-600 shadow-[0_0_50px_rgba(6,182,212,0.35)]">
-            <div className="relative w-full h-full rounded-full overflow-hidden bg-[#070a13] border-4 border-[#070a13]">
+          {/* Right Column: Editorial Key-Art Portrait Card (5 cols) */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: 28 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-5"
+          >
+            <div className="relative aspect-[4/5] max-w-[400px] w-full mx-auto overflow-hidden rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-2xl">
               <Image
                 src="/images/portrait.jpeg"
                 alt="Eminioluwa Akinrinade"
                 fill
-                sizes="(max-width: 640px) 256px, (max-width: 768px) 288px, 320px"
+                sizes="(max-width: 1024px) 90vw, 400px"
                 className="object-cover object-top"
                 priority
               />
-            </div>
-          </div>
 
-          {/* Floating Badge 1: 3D Logo Brand */}
-          <motion.div
-            animate={{ y: [0, -8, 0] }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute -top-3 -right-2 sm:right-2 p-2 rounded-2xl bg-[#0d1222]/90 border border-cyan-500/40 backdrop-blur-xl shadow-[0_8px_25px_rgba(6,182,212,0.35)] flex items-center gap-2.5 z-20"
-          >
-            <div className="w-8 h-8 rounded-xl p-1.5 bg-white/[0.06] flex items-center justify-center">
-              <Image
-                src="/images/logo-icon.png"
-                alt="Emini.Code"
-                width={24}
-                height={24}
-                className="object-contain"
+              {/* Subtle Dusk Scrim */}
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    "linear-gradient(to top, rgba(17, 17, 23, 0.95) 0%, rgba(17, 17, 23, 0.35) 38%, transparent 72%)",
+                }}
               />
-            </div>
-            <div className="pr-2">
-              <p className="text-[11px] font-bold text-white leading-tight">Emini.Code</p>
-              <p className="text-[9px] font-mono text-cyan-400">Production Ready</p>
-            </div>
-          </motion.div>
 
-          {/* Floating Badge 2: AI & Next.js */}
-          <motion.div
-            animate={{ y: [0, 8, 0] }}
-            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-            className="absolute -bottom-4 -left-2 sm:left-2 px-3 py-2 rounded-2xl bg-[#0d1222]/90 border border-purple-500/40 backdrop-blur-xl shadow-[0_8px_25px_rgba(139,92,246,0.35)] flex items-center gap-2.5 z-20"
-          >
-            <div className="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center">
-              <Cpu size={16} />
-            </div>
-            <div>
-              <p className="text-[11px] font-bold text-white leading-tight">AI &amp; Fintech</p>
-              <p className="text-[9px] font-mono text-purple-300">Modern Stacks</p>
+              {/* Top Editorial Tag */}
+              <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
+                <span className="px-3 py-1 rounded-full bg-[#111117]/80 backdrop-blur-md border border-[var(--border-subtle)] font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--gta-cream)]">
+                  CPN Registered
+                </span>
+                <span className="px-3 py-1 rounded-full bg-[#111117]/80 backdrop-blur-md border border-[var(--border-subtle)] font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--gta-pink)]">
+                  3.96 CGPA
+                </span>
+              </div>
+
+              {/* Integrated Bottom Editorial Caption */}
+              <div className="absolute inset-x-0 bottom-0 p-6">
+                <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[var(--gta-pink)] mb-1">
+                  EMINI.CODE · PRODUCTION READY
+                </p>
+                <p className="font-display text-3xl text-[var(--gta-cream)] tracking-wide">
+                  FULL-STACK · MOBILE · AI
+                </p>
+              </div>
             </div>
           </motion.div>
         </motion.div>
-      </div>
 
-      {/* Scroll indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.5 }}
-        className="absolute bottom-4 left-1/2 -translate-x-1/2"
+        {/* Minimal Scroll Prompt */}
+        <motion.a
+          href="#statement"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1 }}
+          aria-label="Scroll to statement"
+          className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5 text-[var(--text-muted)] hover:text-[var(--gta-cream)] transition-colors"
+        >
+          <span className="font-mono text-[10px] uppercase tracking-[0.3em]">
+            Scroll
+          </span>
+          <ArrowDown size={14} className="text-[var(--gta-pink)]" />
+        </motion.a>
+      </section>
+
+      {/* Signature GTA VI Monumental Sunset Statement Band */}
+      <div
+        id="statement"
+        ref={statementRef}
+        className="relative py-28 sm:py-36 px-6 bg-[#111117] border-y border-[var(--border-subtle)] overflow-hidden"
       >
         <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 2, repeat: Infinity }}
-          className="flex flex-col items-center gap-1.5 text-[var(--text-muted)] text-xs font-mono hover:text-cyan-400 transition-colors"
+          style={{ scale: statementScale, opacity: statementOpacity }}
+          className="max-w-5xl mx-auto text-center"
         >
-          <span>Explore</span>
-          <ArrowDown size={14} className="text-cyan-400" />
+          <span className="gta-eyebrow block mb-5">
+            THE MISSION · LAGOS, NIGERIA
+          </span>
+          <h2 className="font-display text-5xl sm:text-7xl md:text-8xl tracking-tight leading-[0.88] gta-sunset-text mb-8">
+            LAGOS TO GLOBAL PRODUCTION.
+          </h2>
+          <p className="text-lg sm:text-2xl text-[var(--gta-cream)]/90 font-medium leading-relaxed max-w-3xl mx-auto">
+            Building high-scale fintech infrastructure serving{" "}
+            <span className="text-[var(--gta-pink)]">500,000+ users</span>,
+            real-time collaborative platforms, and AI-powered systems engineered for
+            speed, reliability, and global impact.
+          </p>
         </motion.div>
-      </motion.div>
-    </section>
+      </div>
+    </>
   );
 }
